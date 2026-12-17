@@ -1,0 +1,153 @@
+# ---------------------------------------------------------------------------
+# Python
+# ---------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# ---------------------------------------------------------------------------
+# Virtual environments
+# ---------------------------------------------------------------------------
+.venv/
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+.python-version
+.pdm-python
+.pdm-build/
+__pypackages__/
+
+# ---------------------------------------------------------------------------
+# Secrets & environment config (never commit API keys)
+# ---------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets.json
+credentials.json
+
+# ---------------------------------------------------------------------------
+# Testing / coverage / type checking / linting
+# ---------------------------------------------------------------------------
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+cover/
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pyre/
+.pytype/
+.ruff_cache/
+
+# ---------------------------------------------------------------------------
+# Jupyter / IPython
+# ---------------------------------------------------------------------------
+.ipynb_checkpoints/
+profile_default/
+ipython_config.py
+
+# ---------------------------------------------------------------------------
+# LangChain / LangGraph / LLM artifacts
+# ---------------------------------------------------------------------------
+# LangGraph local dev server state
+.langgraph_api/
+# Local vector stores & indexes
+chroma_db/
+.chroma/
+chroma/
+faiss_index/
+*.faiss
+*.pkl
+lancedb/
+qdrant_storage/
+# Checkpoint / memory databases
+*.sqlite
+*.sqlite3
+*.db
+checkpoints/
+# LLM response caches
+.langchain.db
+.cache/
+# Downloaded local models & embeddings
+models/
+*.gguf
+*.bin
+*.safetensors
+
+# ---------------------------------------------------------------------------
+# Data & outputs (keep sample data out of the repo unless intended)
+# ---------------------------------------------------------------------------
+data/raw/
+data/processed/
+outputs/
+logs/
+*.log
+
+# ---------------------------------------------------------------------------
+# IDEs & editors
+# ---------------------------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.pydevproject
+.spyderproject
+.spyproject
+.ropeproject
+
+# ---------------------------------------------------------------------------
+# OS files
+# ---------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------------------------------------------------------------------------
+# Claude Code local settings
+# ---------------------------------------------------------------------------
+.claude/settings.local.json

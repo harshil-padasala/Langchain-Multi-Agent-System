@@ -17,3 +17,6 @@ lxml>=6.2.1,<7.0.0
 
 # Environment variables
 python-dotenv>=1.2.4,<2.0.0
+
+# Terminal output formatting
+rich>=15.0.0,<16.0.0

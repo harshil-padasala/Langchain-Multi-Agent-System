@@ -1,55 +1,65 @@
-# LangChain Multi-Agent System
+# LangChain Multi-Agent Research Assistant
 
-A Python multi-agent system built on [LangChain](https://python.langchain.com/) and
-[LangGraph](https://langchain-ai.github.io/langgraph/). Specialized agents collaborate
-under a supervisor/orchestrator to break down complex tasks, call tools, and combine
-their results into a single response.
+A Python multi-agent research pipeline built on [LangChain](https://python.langchain.com/) 1.x,
+Google Gemini and [Tavily](https://tavily.com/) web search. Give it a topic and four agents work
+in sequence to search the web, read the most relevant page, write a structured research report,
+and critique that report with a score out of 10.
 
-> **Status:** early development. Sections marked *TBD* will be filled in as the project grows.
+Comes with a [Streamlit](https://streamlit.io/) web UI and a command-line entry point.
+
+## How it works
+
+```
+  Topic
+    │
+    ▼
+┌──────────────────┐   web_search (Tavily, top 5 results)
+│ 1. Search agent  │ ─────────────────────────────────────▶ search results
+└────────┬─────────┘
+         ▼
+┌──────────────────┐   scrape_url (trafilatura → readability → BeautifulSoup)
+│ 2. Reader agent  │ ─────────────────────────────────────▶ scraped page content
+└────────┬─────────┘
+         ▼
+┌──────────────────┐   search results + scraped content
+│ 3. Writer chain  │ ─────────────────────────────────────▶ research report
+└────────┬─────────┘
+         ▼
+┌──────────────────┐
+│ 4. Critic chain  │ ─────────────────────────────────────▶ score, strengths, improvements
+└──────────────────┘
+```
+
+| Step | Built with | What it does |
+|------|-----------|--------------|
+| Search agent | `create_agent` + `web_search` tool | Finds recent, reliable sources on the topic using Tavily. |
+| Reader agent | `create_agent` + `scrape_url` tool | Picks the most relevant URL from the search results and extracts its main content. |
+| Writer chain | prompt + LLM + `StrOutputParser` | Writes a report: introduction, key findings, conclusion, sources. |
+| Critic chain | prompt + LLM + `StrOutputParser` | Reviews the report and returns a score out of 10, strengths, areas to improve and a one-line verdict. |
+
+All steps use Gemini (`gemini-3.5-flash-lite`, temperature 0) through `langchain-google-genai`.
+The pipeline returns a dict with `search_results`, `scraped_content`, `report` and `feedback`.
 
 ## Features
 
-- **Supervisor orchestration**: a coordinator agent routes work to specialized agents.
-- **Specialized agents**: each agent has its own prompt, tools, and responsibilities.
-- **Tool integration**: agents can call external tools and APIs (search, code execution, retrieval, etc.).
-- **Shared state and memory**: conversation state is persisted across agent hand-offs.
-- **Pluggable LLM providers**: swap models through configuration.
-
-## Architecture
-
-```
-                ┌──────────────────┐
-  User query ─▶ │    Supervisor    │ ─▶ Final answer
-                └────────┬─────────┘
-          ┌──────────────┼──────────────┐
-          ▼              ▼              ▼
-   ┌────────────┐ ┌────────────┐ ┌────────────┐
-   │ Research   │ │ Analysis   │ │ Writer     │
-   │ agent      │ │ agent      │ │ agent      │
-   └─────┬──────┘ └─────┬──────┘ └─────┬──────┘
-         ▼              ▼              ▼
-       Tools          Tools          Tools
-```
-
-*The agent roles above are examples; update them to match the agents you implement.*
+- **Web search tool** backed by Tavily, returning title, URL and snippet for the top 5 results.
+- **Robust scraping tool** with three fallback strategies (trafilatura, readability-lxml,
+  BeautifulSoup), browser-like headers, a 15 s timeout and 5,000-character output cap.
+- **Prompt-injection guard**: the reader agent treats scraped page text as untrusted data.
+- **Streamlit UI** with API-key checks, pipeline progress, a critic score, tabs for the report,
+  critic feedback, raw search results and scraped content, and a Markdown download of the report.
+- **Rich console output** of each step when run from the terminal.
 
 ## Project structure
 
-Proposed layout (*TBD*):
-
 ```
 Langchain-Multi-Agent-System/
+├── app.py                      # Streamlit web UI
+├── main.py                     # Command-line entry point
 ├── src/
-│   └── multi_agent/
-│       ├── __init__.py
-│       ├── agents/          # Agent definitions (prompts, tools, configs)
-│       ├── tools/           # Custom tools available to agents
-│       ├── graph/           # LangGraph workflow / supervisor wiring
-│       ├── memory/          # State, checkpoints, and memory stores
-│       └── config.py        # Settings loaded from environment
-├── tests/                   # Unit and integration tests
-├── notebooks/               # Experiments and demos
-├── .env.example             # Template for required environment variables
+│   ├── agents/agents.py        # LLM, search/reader agents, writer and critic chains
+│   ├── pipelines/pipelines.py  # run_reasearch_pipeline(): runs the 4 steps in order
+│   └── tools/tools.py          # web_search and scrape_url LangChain tools
 ├── requirements.txt
 ├── LICENSE
 └── README.md
@@ -59,8 +69,9 @@ Langchain-Multi-Agent-System/
 
 ### Prerequisites
 
-- Python 3.10 or newer
-- An API key for at least one LLM provider (for example OpenAI, Anthropic, or Google)
+- Python 3.11 or newer (developed on 3.12)
+- A Google Gemini API key ([Google AI Studio](https://aistudio.google.com/apikey))
+- A Tavily API key ([tavily.com](https://tavily.com/))
 
 ### Installation
 
@@ -76,55 +87,65 @@ pip install -r requirements.txt
 
 ### Configuration
 
-Copy the example environment file and fill in your keys:
-
-```bash
-cp .env.example .env
-```
-
-Example `.env`:
+Create a `.env` file in the project root:
 
 ```dotenv
-# LLM provider keys (set the ones you use)
-OPENAI_API_KEY=
-ANTHROPIC_API_KEY=
+# Google Gemini (either name works)
+GOOGLE_API_KEY=your-gemini-key
 
-# Optional: LangSmith tracing
-LANGSMITH_TRACING=true
-LANGSMITH_API_KEY=
-LANGSMITH_PROJECT=langchain-multi-agent-system
+# Tavily web search
+TAVILY_API_KEY=your-tavily-key
 ```
 
 `.env` is listed in `.gitignore`. Never commit real API keys.
 
 ## Usage
 
-*TBD.* Example entry point once implemented:
+### Web UI
 
 ```bash
-python -m multi_agent "Research the latest trends in renewable energy and write a summary"
+streamlit run app.py
+```
+
+Open the URL Streamlit prints (usually http://localhost:8501), enter a research topic and
+click **Run research**. The sidebar shows whether your API keys were found.
+
+### Command line
+
+Edit the `topic` in [main.py](main.py), then:
+
+```bash
+python main.py
+```
+
+Each step's output is printed to the terminal.
+
+### From Python
+
+```python
+from src.pipelines.pipelines import run_reasearch_pipeline
+
+state = run_reasearch_pipeline("Latest advances in solid-state batteries")
+print(state["report"])
+print(state["feedback"])
 ```
 
 ## Development
 
-Run the tests:
-
-```bash
-pytest
-```
-
-Lint and format (if using [Ruff](https://docs.astral.sh/ruff/)):
+Lint and format with [Ruff](https://docs.astral.sh/ruff/):
 
 ```bash
 ruff check .
 ruff format .
 ```
 
+There is no automated test suite yet.
+
 ## Contributing
 
 1. Fork the repository and create a feature branch: `git checkout -b feature/my-feature`
-2. Make your changes and add tests.
-3. Make sure `pytest` and linting pass.
+2. Make your changes.
+3. Make sure linting passes.
 4. Open a pull request describing the change.
 
 ## License
